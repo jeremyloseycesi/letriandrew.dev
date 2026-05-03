@@ -15,8 +15,8 @@ type Project = {
 }
 
 interface InteractiveTerminalProps {
-  experiences?: Experience[]
-  projects?: Project[]
+  readonly experiences?: Experience[]
+  readonly projects?: Project[]
 }
 
 export function InteractiveTerminal({ experiences = [], projects = [] }: InteractiveTerminalProps) {
@@ -40,36 +40,27 @@ export function InteractiveTerminal({ experiences = [], projects = [] }: Interac
     }
   }
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      if (command.trim()) {
-        const cmd = command.trim()
-        
-        // Always add to history first
-        const newHistory = [...history, cmd]
-        setHistory(newHistory)
+  const handleArrowUp = () => {
+    if (history.length > 0) {
+      const newIndex = historyIndex === -1 ? history.length - 1 : Math.max(0, historyIndex - 1)
+      setHistoryIndex(newIndex)
+      const newCommand = history[newIndex]
+      setCommand(newCommand)
+      setTimeout(() => {
+        setCursorPosition(newCommand.length)
+        inputRef.current?.setSelectionRange(newCommand.length, newCommand.length)
+      }, 0)
+    }
+  }
+
+  const handleArrowDown = () => {
+    if (historyIndex >= 0) {
+      const newIndex = historyIndex + 1
+      if (newIndex >= history.length) {
         setHistoryIndex(-1)
-        
-        // Handle clear command - clear outputs but keep history
-        if (cmd.toLowerCase() === 'clear') {
-          setOutputs([])
-          setCommand('')
-          setCursorPosition(0)
-          return
-        }
-        
-        // Handle other commands (or show error for unknown commands)
-        handleCommand(cmd)
-        
-        // Clear command input
         setCommand('')
         setCursorPosition(0)
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      if (history.length > 0) {
-        const newIndex = historyIndex === -1 ? history.length - 1 : Math.max(0, historyIndex - 1)
+      } else {
         setHistoryIndex(newIndex)
         const newCommand = history[newIndex]
         setCommand(newCommand)
@@ -78,26 +69,39 @@ export function InteractiveTerminal({ experiences = [], projects = [] }: Interac
           inputRef.current?.setSelectionRange(newCommand.length, newCommand.length)
         }, 0)
       }
+    }
+  }
+
+  const handleEnter = (cmd: string) => {
+    const newHistory = [...history, cmd]
+    setHistory(newHistory)
+    setHistoryIndex(-1)
+    
+    if (cmd.toLowerCase() === 'clear') {
+      setOutputs([])
+      setCommand('')
+      setCursorPosition(0)
+      return
+    }
+    
+    handleCommand(cmd)
+    setCommand('')
+    setCursorPosition(0)
+  }
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (command.trim()) {
+        handleEnter(command.trim())
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      handleArrowUp()
     } else if (e.key === 'ArrowDown') {
       e.preventDefault()
-      if (historyIndex >= 0) {
-        const newIndex = historyIndex + 1
-        if (newIndex >= history.length) {
-          setHistoryIndex(-1)
-          setCommand('')
-          setCursorPosition(0)
-        } else {
-          setHistoryIndex(newIndex)
-          const newCommand = history[newIndex]
-          setCommand(newCommand)
-          setTimeout(() => {
-            setCursorPosition(newCommand.length)
-            inputRef.current?.setSelectionRange(newCommand.length, newCommand.length)
-          }, 0)
-        }
-      }
+      handleArrowDown()
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      // Update cursor position after arrow key navigation
       setTimeout(updateCursorPosition, 0)
     } else if (e.key === 'Tab') {
       e.preventDefault()
@@ -200,10 +204,11 @@ export function InteractiveTerminal({ experiences = [], projects = [] }: Interac
 Use Tab for command and filename completion.`
     }
     // Handle cat commands for the three files (supports various formats)
-    else if (cmdLower.match(/^cat\s+(\.\/|\/)?(about|experience|projects)\.txt$/)) {
-      const fileMatch = cmdLower.match(/(about|experience|projects)\.txt/)
+    else {
+      const catRegex = /^cat\s+(\.\/|\/)?(about|experience|projects)\.txt$/
+      const fileMatch = catRegex.exec(cmdLower)
       if (fileMatch) {
-        const fileName = fileMatch[1]
+        const fileName = fileMatch[2]
         
         if (fileName === 'about') {
           component = (
@@ -243,6 +248,42 @@ Use Tab for command and filename completion.`
     setOutputs(prev => [...prev, { command: cmd, output, component }])
   }
 
+  const shouldRefocusOnClick = (target: HTMLElement): boolean => {
+    return !(
+      target.tagName === 'A' ||
+      target.tagName === 'BUTTON' ||
+      target.closest('button') ||
+      target.closest('a') ||
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable ||
+      target.closest('[contenteditable="true"]') ||
+      target.hasAttribute('data-no-refocus') ||
+      target.closest('[data-no-refocus]')
+    )
+  }
+
+  const shouldRefocusOnKeydown = (target: HTMLElement): boolean => {
+    return !(
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable ||
+      target.closest('[contenteditable="true"]')
+    )
+  }
+
+  const shouldFocusInput = (e: globalThis.KeyboardEvent): boolean => {
+    return (
+      (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) ||
+      e.key === 'Backspace' ||
+      e.key === 'Delete' ||
+      e.key === 'ArrowLeft' ||
+      e.key === 'ArrowRight' ||
+      e.key === 'Home' ||
+      e.key === 'End'
+    )
+  }
+
   useEffect(() => {
     // Ensure page starts at top on initial load
     if (typeof window !== 'undefined') {
@@ -262,18 +303,7 @@ Use Tab for command and filename completion.`
       // - Buttons (except the terminal input area)
       // - Inputs, textareas, or contenteditable elements
       // - Elements with data-no-refocus attribute
-      if (
-        target.tagName === 'A' ||
-        target.tagName === 'BUTTON' ||
-        target.closest('button') ||
-        target.closest('a') ||
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable ||
-        target.closest('[contenteditable="true"]') ||
-        target.hasAttribute('data-no-refocus') ||
-        target.closest('[data-no-refocus]')
-      ) {
+      if (!shouldRefocusOnClick(target)) {
         return
       }
 
@@ -287,25 +317,12 @@ Use Tab for command and filename completion.`
       const target = e.target as HTMLElement
       
       // Don't intercept if already in an input/textarea/contenteditable
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable ||
-        target.closest('[contenteditable="true"]')
-      ) {
+      if (!shouldRefocusOnKeydown(target)) {
         return
       }
 
       // Focus input when typing printable characters or common navigation keys
-      if (
-        (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) ||
-        e.key === 'Backspace' ||
-        e.key === 'Delete' ||
-        e.key === 'ArrowLeft' ||
-        e.key === 'ArrowRight' ||
-        e.key === 'Home' ||
-        e.key === 'End'
-      ) {
+      if (shouldFocusInput(e)) {
         if (inputRef.current && document.activeElement !== inputRef.current) {
           // Check if input is in viewport
           const rect = inputRef.current.getBoundingClientRect()
@@ -354,7 +371,7 @@ Use Tab for command and filename completion.`
     <div className="mt-8">
       {/* Display command history with outputs */}
       {outputs.map((item, index) => (
-        <div key={index}>
+        <div key={`output-${index}-${item.command}`}>
           <div className="terminal-line mb-2">
             <span className="terminal-prompt text-terminal-blue">$</span>
             <span className="terminal-text text-terminal-text ml-2">{item.command}</span>

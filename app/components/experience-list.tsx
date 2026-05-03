@@ -1,14 +1,14 @@
 import { Experience } from 'app/data/experience'
 
 interface ExperienceListProps {
-  experiences: Experience[]
+  readonly experiences: readonly Experience[]
 }
 
 export function ExperienceList({ experiences }: ExperienceListProps) {
   return (
     <>
-      {experiences.map((exp, index) => (
-        <div key={index} className="mb-4 pb-4 border-b border-terminal-border-subtle last:border-0 flex items-start gap-4">
+      {experiences.map((exp) => (
+        <div key={exp.company + exp.role + exp.period} className="mb-4 pb-4 border-b border-terminal-border-subtle last:border-0 flex items-start gap-4">
           <div className="w-16 h-16 rounded-lg bg-[#2d2d2d] border border-[#404040] flex items-center justify-center hover:border-terminal-blue transition-colors flex-shrink-0">
             {exp.logo ? (
               <img src={exp.logo} alt={exp.company} className="w-full h-full object-contain rounded-lg" />
@@ -20,7 +20,7 @@ export function ExperienceList({ experiences }: ExperienceListProps) {
             <div className="text-terminal-amber font-medium mb-1">{exp.role}</div>
             <div className="text-terminal-text text-sm mb-1">{exp.company}</div>
             <div className="text-terminal-text text-xs opacity-70 mb-2">{exp.period}</div>
-            {exp.description && exp.description.trim() && (
+            {exp.description?.trim() && (
               <div className="text-terminal-text text-sm mb-3">{exp.description}</div>
             )}
             
@@ -42,9 +42,9 @@ export function ExperienceList({ experiences }: ExperienceListProps) {
                 
                 {exp.details.images && exp.details.images.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-                    {exp.details.images.map((image, idx) => (
+                    {exp.details.images.map((image) => (
                       <img
-                        key={idx}
+                        key={image.src}
                         src={image.src}
                         alt={image.alt}
                         className="rounded-lg border border-terminal-border w-full"
@@ -55,9 +55,9 @@ export function ExperienceList({ experiences }: ExperienceListProps) {
                 
                 {exp.details.links && exp.details.links.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">
-                    {exp.details.links.map((link, idx) => (
+                    {exp.details.links.map((link) => (
                       <a
-                        key={idx}
+                        key={link.url}
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"

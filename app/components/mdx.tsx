@@ -5,13 +5,13 @@ import { highlight } from 'sugar-high'
 import React from 'react'
 
 function Table({ data }) {
-  let headers = data.headers.map((header, index) => (
-    <th key={index}>{header}</th>
+  let headers = data.headers.map((header) => (
+    <th key={header}>{header}</th>
   ))
   let rows = data.rows.map((row, index) => (
-    <tr key={index}>
-      {row.map((cell, cellIndex) => (
-        <td key={cellIndex}>{cell}</td>
+    <tr key={`row-${index}-${row[0]}`}>
+      {row.map((cell) => (
+        <td key={`${cell}-${row.indexOf(cell)}`}>{cell}</td>
       ))}
     </tr>
   ))
@@ -60,8 +60,8 @@ function slugify(str) {
     .trim() // Remove whitespace from both ends of a string
     .replace(/\s+/g, '-') // Replace spaces with -
     .replace(/&/g, '-and-') // Replace & with 'and'
-    .replace(/[^\w\-]+/g, '') // Remove all non-word characters except for -
-    .replace(/\-\-+/g, '-') // Replace multiple - with single -
+    .replace(/[^\w-]+/g, '') // Remove all non-word characters except for -
+    .replace(/--+/g, '-') // Replace multiple - with single -
 }
 
 function createHeading(level) {
@@ -75,6 +75,7 @@ function createHeading(level) {
           href: `#${slug}`,
           key: `link-${slug}`,
           className: 'anchor',
+          'aria-label': `Link to ${children}`,
         }),
       ],
       children

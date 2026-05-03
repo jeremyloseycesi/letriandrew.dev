@@ -15,6 +15,17 @@
   --sh-jsxliterals: #6266d1;
   --sh-property: #e25a1c;
   --sh-entity: #e25a1c;
+  --terminal-bg: #1a1a1a;
+  --terminal-bg-header: #2d2d2d;
+  --terminal-text: #ffffff;
+  --terminal-green: #ffffff;
+  --terminal-green-dark: #e5e5e5;
+  --terminal-blue: #3b82f6;
+  --terminal-amber: #fbbf24;
+  --terminal-red: #ef4444;
+  --terminal-cyan: #06b6d4;
+  --terminal-border: #404040;
+  --terminal-shadow: rgba(0, 0, 0, 0.4);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +34,11 @@
     --sh-identifier: white;
     --sh-keyword: #f47067;
     --sh-string: #0fa295;
+    --terminal-bg: #1a1a1a;
+    --terminal-bg-header: #2d2d2d;
+    --terminal-text: #ffffff;
+    --terminal-green: #ffffff;
+    --terminal-border: #404040;
   }
   html {
     color-scheme: dark;
@@ -96,6 +112,14 @@ html {
 
 .terminal-line {
   margin-bottom: 8px;
+  display: block;
+  margin-bottom: 6px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.terminal-line:last-child {
+  margin-bottom: 0;
 }
 
 /* Terminal-themed text colors */
@@ -127,6 +151,7 @@ html {
 
 .text-terminal-blue {
   color: var(--terminal-green);
+  color: var(--terminal-blue);
 }
 
 .text-terminal-cyan {
@@ -318,32 +343,6 @@ table {
   text-wrap: balance;
 }
 
-/* Terminal CSS Custom Properties - Modern Dark Gray Theme */
-:root {
-  --terminal-bg: #1a1a1a;
-  --terminal-bg-header: #2d2d2d;
-  --terminal-text: #ffffff;
-  --terminal-green: #ffffff;
-  --terminal-green-dark: #e5e5e5;
-  --terminal-blue: #3b82f6;
-  --terminal-amber: #fbbf24;
-  --terminal-red: #ef4444;
-  --terminal-cyan: #06b6d4;
-  --terminal-border: #404040;
-  --terminal-shadow: rgba(0, 0, 0, 0.4);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --terminal-bg: #1a1a1a;
-    --terminal-bg-header: #2d2d2d;
-    --terminal-text: #ffffff;
-    --terminal-green: #ffffff;
-    --terminal-border: #404040;
-  }
-}
-
-
 .terminal-figlet {
   margin-bottom: 2rem;
 }
@@ -383,16 +382,8 @@ table {
   color: var(--terminal-amber);
 }
 
-.text-terminal-blue {
-  color: var(--terminal-blue);
-}
-
 .text-terminal-red {
   color: var(--terminal-red);
-}
-
-.text-terminal-cyan {
-  color: var(--terminal-cyan);
 }
 
 /* Terminal Cursor Blink Animation */
@@ -433,19 +424,6 @@ table {
   opacity: 0.9;
 }
 
-/* Terminal Line Styling */
-.terminal-line {
-  display: block;
-  margin-bottom: 6px;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
-.terminal-line:last-child {
-  margin-bottom: 0;
-}
-
-
 /* Terminal Typography */
 .terminal-text {
   font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -453,4 +431,3 @@ table {
   line-height: 1.6;
   letter-spacing: 0.01em;
 }
-

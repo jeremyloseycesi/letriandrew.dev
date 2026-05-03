@@ -45,41 +45,39 @@ export function Navbar() {
   }
 
   return (
-    <>
-      <div className="terminal-nav mb-8 pb-4 border-b border-terminal-border">
-        <div className="flex flex-row items-center gap-4 flex-wrap">
-          {Object.entries(navItems).map(([path, { name }]) => {
-            if (path === '#work') {
-              return (
-                <a
-                  key={path}
-                  href="#work"
-                  onClick={handleWorkClick}
-                  className="terminal-nav-item text-terminal-text hover:text-terminal-blue transition-colors"
-                >
-                  {name}
-                </a>
-              )
-            }
+    <div className="terminal-nav mb-8 pb-4 border-b border-terminal-border">
+      <div className="flex flex-row items-center gap-4 flex-wrap">
+        {Object.entries(navItems).map(([path, { name }]) => {
+          if (path === '#work') {
             return (
-              <Link
+              <a
                 key={path}
-                href={path}
-                className="terminal-nav-item text-terminal-text hover:text-terminal-green transition-colors"
+                href="#work"
+                onClick={handleWorkClick}
+                className="terminal-nav-item text-terminal-text hover:text-terminal-blue transition-colors"
               >
                 {name}
-              </Link>
+              </a>
             )
-          })}
-          <button
-            onClick={handleContactClick}
-            className="terminal-nav-item text-terminal-text hover:text-terminal-green transition-colors cursor-pointer"
-            type="button"
-          >
-            contact
-          </button>
-        </div>
+          }
+          return (
+            <Link
+              key={path}
+              href={path}
+              className="terminal-nav-item text-terminal-text hover:text-terminal-green transition-colors"
+            >
+              {name}
+            </Link>
+          )
+        })}
+        <button
+          onClick={handleContactClick}
+          className="terminal-nav-item text-terminal-text hover:text-terminal-green transition-colors cursor-pointer"
+          type="button"
+        >
+          contact
+        </button>
       </div>
-    </>
+    </div>
   )
 }
