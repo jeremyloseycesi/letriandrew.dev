@@ -11,14 +11,14 @@ type Project = {
 }
 
 interface ProjectsProps {
-  projects: Project[]
+  readonly projects: readonly Project[]
 }
 
 export function Projects({ projects }: ProjectsProps) {
   return (
     <div>
       {projects
-        .sort((a, b) => {
+        .toSorted((a, b) => {
           if (
             new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt)
           ) {
